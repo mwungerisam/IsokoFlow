@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>IsokoFlow</title>
+    <link rel="stylesheet" href="./styles.css" />
+    
+    <!-- Favicon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="./favicon_io/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon_io/favicon-16x16.png">
+    <link rel="manifest" href="./favicon_io/site.webmanifest">
+    <link rel="icon" href="./favicon_io/favicon.ico">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="app-shell">
+      <header class="topbar" role="banner">
+        <div class="topbar__left">
+          <button class="icon-btn" type="button" id="navToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+            <span class="icon-btn__bars" aria-hidden="true"></span>
+          </button>
+          <div class="brand" aria-label="IsokoFlow">
+            <div class="brand__mark" aria-hidden="true">IF</div>
+            <div class="brand__text">
+              <div class="brand__name">IsokoFlow</div>
+              <div class="brand__tag">Sales & profit dashboard</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <div class="pill pill--muted" id="todayPill" aria-live="polite"></div>
+          <div class="user">
+            <div class="user__avatar" aria-hidden="true">S</div>
+            <div class="user__meta">
+              <div class="user__name">Sam</div>
+              <div class="user__role">Owner</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="sidebar__section">
+          <div class="sidebar__title">Navigation</div>
+          <nav class="nav" aria-label="Sections">
+            <a class="nav__link is-active" href="#dashboard" data-route="dashboard">
+              <span class="nav__icon" aria-hidden="true">▦</span>
+              <span class="nav__text">Dashboard</span>
+            </a>
+            <a class="nav__link" href="#products" data-route="products">
+              <span class="nav__icon" aria-hidden="true">◼</span>
+              <span class="nav__text">Products</span>
+            </a>
+            <a class="nav__link" href="#sales" data-route="sales">
+              <span class="nav__icon" aria-hidden="true">🧾</span>
+              <span class="nav__text">Sales</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sidebar__section sidebar__section--bottom">
+          <div class="sidebar__hint">
+            <div class="sidebar__hintTitle">Tip</div>
+            <div class="sidebar__hintText">Add a product first, then record a sale to see profit update.</div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main" id="main" role="main">
+        <div class="container">
+          <div class="page-head">
+            <div>
+              <h1 class="h1" id="pageTitle">Dashboard</h1>
+              <p class="subtle" id="pageSubtitle">Profit overview and recent activity.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn--secondary" type="button" id="seedDemoBtn">Load demo data</button>
+              <button class="btn" type="button" id="clearDataBtn">Reset</button>
+            </div>
+          </div>
+
+          <section class="route is-active" id="route-dashboard" data-route="dashboard" aria-label="Dashboard">
+            <div class="grid grid--cards">
+              <article class="card">
+                <div class="card__head">
+                  <div class="card__title">Total Profit</div>
+                  <div class="badge badge--good" id="profitBadge">Updated</div>
+                </div>
+                <div class="card__value" id="kpiProfit">$0.00</div>
+                <div class="card__meta">
+                  <span class="dot dot--good" aria-hidden="true"></span>
+                  <span class="subtle">Revenue − cost of goods sold</span>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card__head">
+                  <div class="card__title">Total Sales</div>
+                  <div class="badge badge--muted">This period</div>
+                </div>
+                <div class="card__value" id="kpiSalesCount">0</div>
+                <div class="card__meta">
+                  <span class="dot dot--muted" aria-hidden="true"></span>
+                  <span class="subtle">Number of sales recorded</span>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card__head">
+                  <div class="card__title">Total Products</div>
+                  <div class="badge badge--muted">Catalog</div>
+                </div>
+                <div class="card__value" id="kpiProducts">0</div>
+                <div class="card__meta">
+                  <span class="dot dot--muted" aria-hidden="true"></span>
+                  <span class="subtle">Active items available for sale</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="grid grid--two">
+              <section class="card card--padded" aria-label="Profit overview">
+                <div class="card__head">
+                  <div class="card__title">Profit overview</div>
+                  <div class="subtle" id="profitRangeLabel">Last 7 entries</div>
+                </div>
+                <div class="chart" role="img" aria-label="Profit chart">
+                  <canvas id="profitChart" width="640" height="220"></canvas>
+                </div>
+                <div class="subtle" id="chartCaption">Record sales to populate this chart.</div>
+              </section>
+
+              <section class="card card--padded" aria-label="Recent sales">
+                <div class="card__head">
+                  <div class="card__title">Recent sales</div>
+                  <a class="link" href="#sales" data-route="sales">Record a sale</a>
+                </div>
+                <div class="table-wrap" role="region" aria-label="Sales table" tabindex="0">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th class="t-right">Qty</th>
+                        <th class="t-right">Revenue</th>
+                        <th class="t-right">Profit</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recentSalesTbody">
+                      <tr>
+                        <td colspan="5" class="t-center subtle">No sales yet.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="route" id="route-products" data-route="products" aria-label="Products">
+            <div class="grid grid--two">
+              <section class="card card--padded">
+                <div class="card__head">
+                  <div class="card__title">Products</div>
+                  <div class="subtle">Create and manage your catalog.</div>
+                </div>
+
+                <form id="addProductForm" class="form" novalidate>
+                  <div class="form__row">
+                    <label class="label" for="productName">Product name</label>
+                    <input class="input" id="productName" name="productName" placeholder="e.g., Premium Rice 5kg" autocomplete="off" required />
+                    <div class="help" id="productNameHelp">Use a clear, customer-facing name.</div>
+                  </div>
+
+                  <div class="form__row form__row--two">
+                    <div>
+                      <label class="label" for="costPrice">Cost price (per unit)</label>
+                      <input class="input" id="costPrice" name="costPrice" inputmode="decimal" placeholder="e.g., 12.50" required />
+                      <div class="help">Your purchase / production cost.</div>
+                    </div>
+                    <div>
+                      <label class="label" for="sellPrice">Selling price (per unit)</label>
+                      <input class="input" id="sellPrice" name="sellPrice" inputmode="decimal" placeholder="e.g., 18.00" required />
+                      <div class="help">Price charged to customers.</div>
+                    </div>
+                  </div>
+
+                  <div class="form__row form__row--two">
+                    <div>
+                      <label class="label" for="quantity">Quantity</label>
+                      <input class="input" id="quantity" name="quantity" inputmode="numeric" placeholder="e.g., 50" required />
+                      <div class="help">How many items you currently have in stock.</div>
+                    </div>
+                    <div>
+                      <label class="label" for="extraCost">Extra cost (per unit)</label>
+                      <input class="input" id="extraCost" name="extraCost" inputmode="decimal" placeholder="e.g., 0.30" />
+                      <div class="help">Packaging, transport, fees (optional).</div>
+                    </div>
+                  </div>
+
+                  <div class="form__actions">
+                    <button class="btn" type="submit">Save product</button>
+                    <button class="btn btn--secondary" type="button" id="fillProductExampleBtn">Use example</button>
+                  </div>
+
+                  <div class="toast toast--inline" id="addProductToast" role="status" aria-live="polite" hidden></div>
+                </form>
+              </section>
+
+              <section class="card card--padded">
+                <div class="card__head">
+                  <div class="card__title">Product catalog</div>
+                  <div class="subtle">Your active items.</div>
+                </div>
+                <div class="table-wrap" role="region" aria-label="Products table" tabindex="0">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        <th class="t-right">Cost / item</th>
+                        <th class="t-right">Price</th>
+                        <th class="t-right">Qty</th>
+                        <th class="t-right">Margin</th>
+                      </tr>
+                    </thead>
+                    <tbody id="productsTbody">
+                      <tr>
+                        <td colspan="5" class="t-center subtle">No products yet.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="route" id="route-sales" data-route="sales" aria-label="Sales">
+            <div class="grid grid--two">
+              <section class="card card--padded">
+                <div class="card__head">
+                  <div class="card__title">Sales</div>
+                  <div class="subtle">Record sales to track revenue and profit.</div>
+                </div>
+
+                <form id="recordSaleForm" class="form" novalidate>
+                  <div class="form__row">
+                    <label class="label" for="saleProduct">Product</label>
+                    <select class="input" id="saleProduct" name="saleProduct" required>
+                      <option value="" selected disabled>Select a product…</option>
+                    </select>
+                    <div class="help">Only saved products appear here.</div>
+                  </div>
+
+                  <div class="form__row form__row--two">
+                    <div>
+                      <label class="label" for="saleQty">Quantity</label>
+                      <input class="input" id="saleQty" name="saleQty" inputmode="numeric" placeholder="e.g., 2" required />
+                      <div class="help">Whole numbers only.</div>
+                    </div>
+                    <div>
+                      <label class="label" for="saleDate">Date</label>
+                      <input class="input" id="saleDate" name="saleDate" type="date" required />
+                      <div class="help">Defaults to today.</div>
+                    </div>
+                  </div>
+
+                  <div class="form__row form__row--two">
+                    <div>
+                      <label class="label" for="salePriceOverride">Selling price override (optional)</label>
+                      <input class="input" id="salePriceOverride" name="salePriceOverride" inputmode="decimal" placeholder="e.g., 18.00" />
+                      <div class="help">Leave blank to use product price.</div>
+                    </div>
+                    <div>
+                      <label class="label" for="saleNote">Note (optional)</label>
+                      <input class="input" id="saleNote" name="saleNote" placeholder="e.g., wholesale customer" autocomplete="off" />
+                      <div class="help">Shown in exports later (future-ready).</div>
+                    </div>
+                  </div>
+
+                  <div class="kpi-strip" aria-label="Preview">
+                    <div class="kpi-strip__item">
+                      <div class="kpi-strip__label">Estimated revenue</div>
+                      <div class="kpi-strip__value" id="salePreviewRevenue">$0.00</div>
+                    </div>
+                    <div class="kpi-strip__item">
+                      <div class="kpi-strip__label">Estimated profit</div>
+                      <div class="kpi-strip__value" id="salePreviewProfit">$0.00</div>
+                    </div>
+                  </div>
+
+                  <div class="form__actions">
+                    <button class="btn" type="submit">Save sale</button>
+                    <a class="btn btn--secondary" href="#dashboard" data-route="dashboard">View dashboard</a>
+                  </div>
+
+                  <div class="toast toast--inline" id="recordSaleToast" role="status" aria-live="polite" hidden></div>
+                </form>
+              </section>
+
+              <section class="card card--padded">
+                <div class="card__head">
+                  <div class="card__title">Health check</div>
+                  <div class="subtle">Quick validation for your workflow.</div>
+                </div>
+                <ul class="checklist" id="healthChecklist" aria-label="Checklist">
+                  <li class="checklist__item" data-check="has-products">
+                    <span class="checklist__mark" aria-hidden="true"></span>
+                    <span class="checklist__text">At least 1 product exists</span>
+                  </li>
+                  <li class="checklist__item" data-check="has-sales">
+                    <span class="checklist__mark" aria-hidden="true"></span>
+                    <span class="checklist__text">At least 1 sale recorded</span>
+                  </li>
+                  <li class="checklist__item" data-check="profit-positive">
+                    <span class="checklist__mark" aria-hidden="true"></span>
+                    <span class="checklist__text">Net profit is positive</span>
+                  </li>
+                </ul>
+                <div class="divider"></div>
+                <div class="subtle">
+                  Data is stored locally in your browser (no server). This is a clean starter frontend you can later connect to an API.
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <footer class="footer">
+            <div class="subtle">© <span id="year"></span> IsokoFlow</div>
+            <div class="subtle">Built with HTML, CSS, JavaScript (no frameworks)</div>
+          </footer>
+        </div>
+      </main>
+
+      <div class="backdrop" id="backdrop" hidden></div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
